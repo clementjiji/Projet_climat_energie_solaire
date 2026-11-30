@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/lieu.dart';
 import 'lieu_page.dart';
 
+import '../services/favoris_service.dart';
+import 'favoris_page.dart';
+
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -16,12 +19,56 @@ class _AccueilPageState extends State<AccueilPage> {
   int _indicePage = 0;
   Lieu? _lieuActuel;
 
+  final FavorisService _favorisService = FavorisService();
+
+  List<Lieu> _favoris = [];
+
+  bool _chargementFavoris = true;
+
   final List<String> _titres = [
     'Réchauffement climatique',
     'Production solaire',
     'Rentabilité financière',
     'Détection des feux',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    _chargerFavoris();
+  }
+
+  Future<void> _chargerFavoris() async {
+    setState(() {
+      _chargementFavoris = true;
+    });
+
+    try {
+      List<Lieu> favoris = await _favorisService.chargerFavoris();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _favoris = favoris;
+        _chargementFavoris = false;
+      });
+    } catch (erreur) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _chargementFavoris = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible de charger les favoris.')),
+      );
+    }
+  }
 
   void _changerPage(int indice) {
     setState(() {
@@ -50,6 +97,97 @@ class _AccueilPageState extends State<AccueilPage> {
     }
   }
 
+  Future<void> _ouvrirFavoris() async {
+    if (_chargementFavoris) {
+      return;
+    }
+
+    Lieu? lieu = await Navigator.push<Lieu>(
+      context,
+      MaterialPageRoute<Lieu>(
+        builder: (context) {
+          return const FavorisPage();
+        },
+      ),
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (lieu != null) {
+      setState(() {
+        _lieuActuel = lieu;
+      });
+    }
+
+    await _chargerFavoris();
+  }
+
+  bool _lieuActuelEstFavori() {
+    if (_lieuActuel == null) {
+      return false;
+    }
+
+    return _favorisService.estFavori(_lieuActuel!, _favoris);
+  }
+
+  Future<void> _modifierFavori() async {
+    if (_lieuActuel == null || _chargementFavoris) {
+      return;
+    }
+
+    Lieu lieu = _lieuActuel!;
+
+    setState(() {
+      _chargementFavoris = true;
+    });
+
+    try {
+      List<Lieu> favoris = await _favorisService.chargerFavoris();
+
+      if (_favorisService.estFavori(lieu, favoris)) {
+        await _favorisService.supprimerFavori(lieu);
+      } else {
+        await _favorisService.ajouterFavori(lieu);
+      }
+
+      if (!mounted) {
+        return;
+      }
+
+      await _chargerFavoris();
+    } catch (erreur) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _chargementFavoris = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible de modifier les favoris.')),
+      );
+    }
+  }
+
+  Widget _afficherBoutonFavori() {
+    IconData icone = Icons.star_border;
+    String description = 'Ajouter aux favoris';
+
+    if (_lieuActuelEstFavori()) {
+      icone = Icons.star;
+      description = 'Retirer des favoris';
+    }
+
+    return IconButton(
+      icon: Icon(icone, color: Colors.amber),
+      tooltip: description,
+      onPressed: _chargementFavoris ? null : _modifierFavori,
+    );
+  }
+
   Widget _afficherLieuActuel() {
     if (_lieuActuel == null) {
       return Card(
@@ -74,7 +212,17 @@ class _AccueilPageState extends State<AccueilPage> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: const Icon(Icons.edit),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _afficherBoutonFavori(),
+            IconButton(
+              icon: const Icon(Icons.edit),
+              tooltip: 'Modifier le lieu',
+              onPressed: _choisirLieu,
+            ),
+          ],
+        ),
         onTap: _choisirLieu,
       ),
     );
@@ -104,10 +252,14 @@ class _AccueilPageState extends State<AccueilPage> {
                 _choisirLieu();
               },
             ),
-            const ListTile(
-              leading: Icon(Icons.star),
-              title: Text('Mes favoris'),
-              enabled: false,
+            ListTile(
+              leading: const Icon(Icons.star),
+              title: const Text('Mes favoris'),
+              onTap: () {
+                Navigator.pop(context);
+
+                _ouvrirFavoris();
+              },
             ),
             const Divider(),
             const ListTile(
