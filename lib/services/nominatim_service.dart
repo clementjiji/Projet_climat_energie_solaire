@@ -75,10 +75,12 @@ class NominatimService {
       'https://nominatim.openstreetmap.org/reverse?lat=$latitude&lon=$longitude&format=json',
     );
 
-    final response = await client.get(
-      url,
-      headers: {'User-Agent': 'ProjetClimatEnergieSolaire-M1-Orleans'},
-    );
+    final response = await client
+        .get(
+          url,
+          headers: {'User-Agent': 'ProjetClimatEnergieSolaire-M1-Orleans'},
+        )
+        .timeout(Duration(seconds: 10));
 
     if (response.statusCode == 200) {
       String contenu = utf8.decode(response.bodyBytes);
