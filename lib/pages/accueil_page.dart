@@ -6,6 +6,11 @@ import 'lieu_page.dart';
 import '../services/favoris_service.dart';
 import 'favoris_page.dart';
 
+import 'package:http/http.dart' as http;
+
+import '../services/power_service.dart';
+import 'climat_page.dart';
+
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -16,6 +21,10 @@ class AccueilPage extends StatefulWidget {
 }
 
 class _AccueilPageState extends State<AccueilPage> {
+  final http.Client _client = http.Client();
+
+  late PowerService _powerService;
+
   int _indicePage = 0;
   Lieu? _lieuActuel;
 
@@ -35,6 +44,8 @@ class _AccueilPageState extends State<AccueilPage> {
   @override
   void initState() {
     super.initState();
+
+    _powerService = PowerService(_client);
 
     _chargerFavoris();
   }
@@ -228,6 +239,26 @@ class _AccueilPageState extends State<AccueilPage> {
     );
   }
 
+  Widget _afficherPage() {
+    if (_indicePage == 0) {
+      return ClimatPage(
+        key: ObjectKey(_lieuActuel),
+        lieu: _lieuActuel,
+        service: _powerService,
+      );
+    }
+
+    return Center(
+      child: Text(_titres[_indicePage], style: const TextStyle(fontSize: 20)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _client.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -270,21 +301,16 @@ class _AccueilPageState extends State<AccueilPage> {
           ],
         ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: _afficherLieuActuel(),
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                _titres[_indicePage],
-                style: const TextStyle(fontSize: 20),
-              ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: _afficherLieuActuel(),
             ),
-          ),
-        ],
+            _afficherPage(),
+          ],
+        ),
       ),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
