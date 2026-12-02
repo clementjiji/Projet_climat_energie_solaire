@@ -11,6 +11,8 @@ import 'package:http/http.dart' as http;
 import '../services/power_service.dart';
 import 'climat_page.dart';
 
+import 'solaire_page.dart';
+
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -242,6 +244,14 @@ class _AccueilPageState extends State<AccueilPage> {
   Widget _afficherPage() {
     if (_indicePage == 0) {
       return ClimatPage(
+        key: ObjectKey(_lieuActuel),
+        lieu: _lieuActuel,
+        service: _powerService,
+      );
+    }
+
+    if (_indicePage == 1) {
+      return SolairePage(
         key: ObjectKey(_lieuActuel),
         lieu: _lieuActuel,
         service: _powerService,
