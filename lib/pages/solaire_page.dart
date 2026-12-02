@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../models/ensoleillement_mensuel.dart';
@@ -22,11 +23,20 @@ class _SolairePageState extends State<SolairePage> {
   bool _chargement = false;
   String _messageErreur = '';
   double _puissanceKwc = 3.0;
+  final TextEditingController _controleurPuissance = TextEditingController();
+  final TextEditingController _controleurSurface = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _chargerEnsoleillement();
+  }
+
+  @override
+  void dispose() {
+    _controleurPuissance.dispose();
+    _controleurSurface.dispose();
+    super.dispose();
   }
 
   Future<void> _chargerEnsoleillement() async {
@@ -71,6 +81,63 @@ class _SolairePageState extends State<SolairePage> {
       });
     }
   }
+  
+
+  Widget _construireGraphique(List<double> mensuelle) {
+    const lettresMois = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+    List<BarChartGroupData> barres = [];
+
+    for (int i = 0; i < 12; i++) {
+      barres.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(toY: mensuelle[i], color: Colors.orange, width: 14),
+          ],
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 300,
+      child: BarChart(
+        BarChartData(
+          barGroups: barres,
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                getTitlesWidget: (value, meta) {
+                  return Text(lettresMois[value.toInt()]);
+                },
+              ),
+            ),
+            leftTitles: AxisTitles(
+              axisNameWidget: const Text('kWh'),
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 40,
+                maxIncluded: false,
+                getTitlesWidget: (value, meta) {
+                  return Text(
+                    value.toInt().toString(),
+                    style: const TextStyle(fontSize: 10),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,12 +181,14 @@ class _SolairePageState extends State<SolairePage> {
             children: [
               Expanded(
                 child: TextField(
+                  controller: _controleurPuissance,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Puissance (kWc)',
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (texte) {
+                    _controleurSurface.clear();
                     double? valeur = double.tryParse(texte.replaceAll(',', '.'));
                     if (valeur != null && valeur > 0) {
                       setState(() {
@@ -132,12 +201,14 @@ class _SolairePageState extends State<SolairePage> {
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
+                  controller: _controleurSurface,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Surface (m²)',
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (texte) {
+                    _controleurPuissance.clear();
                     double? valeur = double.tryParse(texte.replaceAll(',', '.'));
                     if (valeur != null && valeur > 0) {
                       setState(() {
@@ -150,12 +221,18 @@ class _SolairePageState extends State<SolairePage> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Puissance utilisée : ${_puissanceKwc.toStringAsFixed(1)} kWc'),
+          Text(
+            'Puissance utilisée : ${_puissanceKwc.toStringAsFixed(1).replaceAll('.', ',')} kWc',
+          ),
           const SizedBox(height: 16),
           Text(
             'Production estimée : ${annuelle.toStringAsFixed(0)} kWh par an',
             style: const TextStyle(fontSize: 20),
           ),
+          const SizedBox(height: 16),
+          const Text('Production par mois'),
+          const SizedBox(height: 8),
+          _construireGraphique(mensuelle),
         ],
       ),
     );
