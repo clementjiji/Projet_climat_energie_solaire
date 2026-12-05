@@ -15,6 +15,9 @@ import 'solaire_page.dart';
 import '../services/firms_service.dart';
 import 'feux_page.dart';
 
+import '../services/cre_service.dart';
+import 'rentabilite_page.dart';
+
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -30,6 +33,8 @@ class _AccueilPageState extends State<AccueilPage> {
   late PowerService _powerService;
 
   late FirmsService _firmsService;
+
+  late CreService _creService;
 
   int _indicePage = 0;
   Lieu? _lieuActuel;
@@ -54,6 +59,7 @@ class _AccueilPageState extends State<AccueilPage> {
     _powerService = PowerService(_client);
     const String cleApi = String.fromEnvironment('FIRMS_MAP_KEY');
     _firmsService = FirmsService(_client, cleApi);
+    _creService = CreService(_client);
     _chargerFavoris();
   }
 
@@ -260,6 +266,15 @@ class _AccueilPageState extends State<AccueilPage> {
         key: ObjectKey(_lieuActuel),
         lieu: _lieuActuel,
         service: _powerService,
+      );
+    }
+
+    if (_indicePage == 2) {
+      return RentabilitePage(
+        key: ObjectKey(_lieuActuel),
+        lieu: _lieuActuel,
+        powerService: _powerService,
+        creService: _creService,
       );
     }
 
