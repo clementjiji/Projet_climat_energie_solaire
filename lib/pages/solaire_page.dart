@@ -5,6 +5,7 @@ import '../models/ensoleillement_mensuel.dart';
 import '../models/lieu.dart';
 import '../services/power_service.dart';
 import '../utils/calcul_solaire.dart';
+import '../utils/constantes.dart';
 
 class SolairePage extends StatefulWidget {
   final Lieu? lieu;
@@ -233,6 +234,40 @@ class _SolairePageState extends State<SolairePage> {
           const Text('Production par mois'),
           const SizedBox(height: 8),
           _construireGraphique(mensuelle),
+                    const SizedBox(height: 16),
+          ExpansionTile(
+            title: const Text('Comment est calculé ce résultat ?'),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            childrenPadding: const EdgeInsets.all(12),
+            children: [
+              const Text(
+                'Production du mois = puissance (kWc) × soleil reçu '
+                '(kWh/m²/jour) × nombre de jours × ratio de performance.',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Ratio de performance : $ratioPerformance. Il tient compte des '
+                'pertes (chaleur, onduleur, câbles, poussière).',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Surface → puissance : 1 m² ≈ $rendementModule kWc '
+                '(rendement des panneaux de ${(rendementModule * 100).round()} %).',
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Limites : le soleil est mesuré sur une surface horizontale, '
+                'sans ombre ni orientation. Un toit incliné vers le sud '
+                'produit un peu plus.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Source : NASA POWER, paramètre ALLSKY_SFC_SW_DWN '
+            '(moyenne sur plusieurs années).',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
         ],
       ),
     );
