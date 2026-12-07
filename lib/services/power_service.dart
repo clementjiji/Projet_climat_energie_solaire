@@ -75,6 +75,13 @@ class PowerService {
   }
 
   Future<List<EnsoleillementMensuel>> recupererEnsoleillement(Lieu lieu) async {
+    // Récupère le soleil reçu au sol pour chaque mois de l'année (NASA POWER).
+    // On regarde d'abord dans le cache. Sinon on interroge l'API avec la position
+    // du lieu, puis on lit les 12 valeurs (JAN à DEC) de la réponse. Si la NASA
+    // répond mal ou si une valeur manque (-999), on lance une erreur.
+    // Reçoit : le lieu, de _chargerEnsoleillement (SolairePage) ou de
+    // _chargerDonnees (RentabilitePage).
+    // Renvoie : les 12 mois à ces deux fonctions. Ils servent à productionMensuelle.
     cacheUtilise = false;
 
     String cleCache = '${lieu.latitude}_${lieu.longitude}';

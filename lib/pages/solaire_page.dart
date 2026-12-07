@@ -29,18 +29,34 @@ class _SolairePageState extends State<SolairePage> {
 
   @override
   void initState() {
+    // Prépare la page au moment où elle s'ouvre.
+    // Flutter l'appelle une seule fois. On en profite pour lancer tout de suite
+    // le chargement du soleil pour le lieu choisi.
+    // Reçoit : rien. Renvoie : rien. Elle appelle _chargerEnsoleillement.
     super.initState();
     _chargerEnsoleillement();
   }
 
   @override
   void dispose() {
+    // Nettoie la page au moment où elle se ferme.
+    // Flutter l'appelle une seule fois. On libère les contrôleurs des deux
+    // champs de saisie pour qu'ils ne restent pas en mémoire.
+    // Reçoit : rien. Renvoie : rien.
     _controleurPuissance.dispose();
     _controleurSurface.dispose();
     super.dispose();
   }
 
   Future<void> _chargerEnsoleillement() async {
+    // Charge le soleil du lieu choisi.
+    // S'il n'y a pas de lieu, elle s'arrête. Sinon elle affiche le rond de
+    // chargement, attend la réponse du service, puis range les données. Si le
+    // cache a servi, elle affiche un message. En cas d'erreur, elle prépare le
+    // message d'erreur.
+    // Reçoit : rien en paramètre. Appelée par initState et par le bouton
+    // Réessayer. Les données viennent de recupererEnsoleillement (PowerService).
+    // Renvoie : rien. Elle range les 12 mois dans _ensoleillement, que build utilise.
     if (widget.lieu == null) {
       return;
     }
@@ -85,6 +101,11 @@ class _SolairePageState extends State<SolairePage> {
   
 
   Widget _construireGraphique(List<double> mensuelle) {
+    // Dessine le graphique en barres de la production mois par mois.
+    // On crée une barre par mois, dont la hauteur est la production en kWh.
+    // En bas on affiche la première lettre du mois, à gauche les kWh.
+    // Reçoit : de build, la liste calculée par productionMensuelle.
+    // Renvoie : le graphique à build, qui l'affiche dans la page.
     const lettresMois = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
     List<BarChartGroupData> barres = [];
@@ -142,6 +163,14 @@ class _SolairePageState extends State<SolairePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Construit ce qui s'affiche dans l'onglet Solaire.
+    // Elle choisit quoi montrer : un message s'il n'y a pas de lieu, le rond de
+    // chargement, l'erreur avec le bouton Réessayer, ou bien les résultats (les
+    // deux champs, la production de l'année, le graphique et l'explication).
+    // Reçoit : le lieu donné par AccueilPage et les données rangées par
+    // _chargerEnsoleillement. Elle appelle productionMensuelle et productionAnnuelle.
+    // Renvoie : l'écran à Flutter, qui l'affiche dans AccueilPage. Flutter la
+    // rappelle après chaque setState.
     if (widget.lieu == null) {
       return const Center(child: Text('Choisissez un lieu pour commencer.'));
     }

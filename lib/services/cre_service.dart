@@ -12,6 +12,14 @@ class CreService {
   CreService(this.client);
 
   Future<TarifElectricite> recupererTarifBase({int puissanceKva = 6}) async {
+    // Récupère le prix du kWh en vigueur (tarif réglementé Base de la CRE).
+    // On regarde d'abord dans le cache. Sinon on interroge l'API de data.gouv.fr
+    // avec deux filtres : la puissance du compteur et pas de date de fin, ce
+    // qui donne le tarif actuel. On lit ensuite le prix TTC du kWh dans la
+    // réponse. Si le serveur répond mal ou ne trouve rien, on lance une erreur.
+    // Reçoit : rien de la page (6 kVA par défaut). Appelée par _chargerDonnees
+    // de RentabilitePage.
+    // Renvoie : un TarifElectricite à _chargerDonnees. Son prix sert à gainsAnnuels.
     cacheUtilise = false;
 
     if (cache.containsKey(puissanceKva)) {

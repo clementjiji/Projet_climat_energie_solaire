@@ -45,6 +45,12 @@ class _RentabilitePageState extends State<RentabilitePage> {
 
   @override
   void initState() {
+    // Prépare la page au moment où elle s'ouvre.
+    // Flutter l'appelle une seule fois. On calcule le coût de départ (prix de
+    // référence pour 3 kWc), on remplit les champs Puissance et Coût, puis on
+    // lance le chargement des données.
+    // Reçoit : rien. Renvoie : rien. Elle appelle prixInstallationReference
+    // puis _chargerDonnees.
     super.initState();
     _coutInstallation = prixInstallationReference(_puissanceKwc);
     _controleurPuissance.text = _puissanceKwc.toStringAsFixed(0);
@@ -54,12 +60,25 @@ class _RentabilitePageState extends State<RentabilitePage> {
 
   @override
   void dispose() {
+    // Nettoie la page au moment où elle se ferme.
+    // Flutter l'appelle une seule fois. On libère les contrôleurs des deux
+    // champs de saisie pour qu'ils ne restent pas en mémoire.
+    // Reçoit : rien. Renvoie : rien.
     _controleurPuissance.dispose();
     _controleurCout.dispose();
     super.dispose();
   }
 
   Future<void> _chargerDonnees() async {
+    // Charge les deux données dont la page a besoin : le soleil et le prix du kWh.
+    // S'il n'y a pas de lieu, elle s'arrête. Sinon elle affiche le rond de
+    // chargement, attend le soleil (NASA) puis le tarif (CRE), et range les
+    // résultats. En cas d'erreur, elle prépare le message d'erreur.
+    // Reçoit : rien en paramètre. Appelée par initState et par le bouton
+    // Réessayer. Les données viennent de recupererEnsoleillement (PowerService)
+    // et de recupererTarifBase (CreService).
+    // Renvoie : rien. Elle range les résultats dans _ensoleillement et _tarif,
+    // que build utilise.
     if (widget.lieu == null) {
       return;
     }
@@ -108,10 +127,21 @@ class _RentabilitePageState extends State<RentabilitePage> {
   }
 
   String _formater(double nombre, int decimales) {
+    // Écrit un nombre à la française.
+    // On garde le nombre de décimales demandé, puis on remplace le point par
+    // une virgule. Exemple : 0.2001 devient 0,2001.
+    // Reçoit : de build, le nombre et le nombre de décimales voulu.
+    // Renvoie : le texte à build, qui l'affiche.
     return nombre.toStringAsFixed(decimales).replaceAll('.', ',');
   }
 
   Widget _construireGraphique(List<double> cumules) {
+    // Dessine le graphique de rentabilité, année par année.
+    // La ligne verte montre les gains cumulés. La ligne rouge en pointillés
+    // montre le coût de l'installation. L'endroit où elles se croisent
+    // correspond au temps de retour.
+    // Reçoit : de build, la liste calculée par gainsCumules.
+    // Renvoie : le graphique à build, qui l'affiche dans la page.
     List<FlSpot> pointsGains = [];
     List<FlSpot> pointsCout = [];
 
@@ -176,6 +206,17 @@ class _RentabilitePageState extends State<RentabilitePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Construit ce qui s'affiche dans l'onglet Rentabilité.
+    // Elle choisit quoi montrer : un message s'il n'y a pas de lieu, le rond de
+    // chargement, l'erreur avec le bouton Réessayer, ou bien les résultats.
+    // Pour les résultats, elle calcule la production, les gains et le temps de
+    // retour, puis affiche les champs, les curseurs, le graphique et
+    // l'explication.
+    // Reçoit : le lieu donné par AccueilPage et les données rangées par
+    // _chargerDonnees. Elle appelle productionMensuelle, productionAnnuelle,
+    // gainsAnnuels, tempsDeRetour et gainsCumules.
+    // Renvoie : l'écran à Flutter, qui l'affiche dans AccueilPage. Flutter la
+    // rappelle après chaque setState.
     if (widget.lieu == null) {
       return const Center(child: Text('Choisissez un lieu pour commencer.'));
     }
