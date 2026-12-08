@@ -126,6 +126,16 @@ class _SolairePageState extends State<SolairePage> {
       child: BarChart(
         BarChartData(
           barGroups: barres,
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipItem: (groupe, indexGroupe, barre, indexBarre) {
+                return BarTooltipItem(
+                  '${barre.toY.toStringAsFixed(0)} kWh',
+                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                );
+              },
+            ),
+          ),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(
               sideTitles: SideTitles(showTitles: false),

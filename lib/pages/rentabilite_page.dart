@@ -169,6 +169,32 @@ class _RentabilitePageState extends State<RentabilitePage> {
               dotData: const FlDotData(show: false),
             ),
           ],
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipItems: (pointsTouches) {
+                List<LineTooltipItem> lignes = [];
+
+                for (LineBarSpot point in pointsTouches) {
+                  String nom = 'Gains';
+                  Color couleur = Colors.green;
+
+                  if (point.barIndex == 1) {
+                    nom = 'Coût';
+                    couleur = Colors.red;
+                  }
+
+                  lignes.add(
+                    LineTooltipItem(
+                      '$nom : ${point.y.toStringAsFixed(0)} €',
+                      TextStyle(color: couleur, fontWeight: FontWeight.bold),
+                    ),
+                  );
+                }
+
+                return lignes;
+              },
+            ),
+          ),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(
               sideTitles: SideTitles(showTitles: false),
@@ -185,14 +211,14 @@ class _RentabilitePageState extends State<RentabilitePage> {
               ),
             ),
             leftTitles: AxisTitles(
-              axisNameWidget: const Text('€'),
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 48,
+                reservedSize: 52,
+                minIncluded: false,
                 maxIncluded: false,
                 getTitlesWidget: (value, meta) {
                   return Text(
-                    value.toInt().toString(),
+                    '${value.toInt()} €',
                     style: const TextStyle(fontSize: 10),
                   );
                 },
