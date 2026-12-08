@@ -339,17 +339,21 @@ class _AccueilPageState extends State<AccueilPage> {
         ),
       ),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: _afficherLieuActuel(),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: _afficherLieuActuel(),
+                ),
+                _afficherPage(),
+              ],
             ),
-            _afficherPage(),
-          ],
+          ),
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
+      ),      bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _indicePage,
         onTap: _changerPage,
