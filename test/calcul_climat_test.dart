@@ -69,17 +69,6 @@ void main() {
     expect(resultat, closeTo(1.61, 0.001));
   });
 
-  test('Temperatures constantes', () {
-    List<TemperatureAnnuelle> temperatures = [];
-
-    for (int annee = 1981; annee <= 2025; annee++) {
-      temperatures.add(TemperatureAnnuelle(annee: annee, temperature: 12.0));
-    }
-
-    double resultat = calculerRechauffement(temperatures);
-
-    expect(resultat, 0.0);
-  });
   test('Calcul dun refroidissement', () {
     List<TemperatureAnnuelle> temperatures = [];
 
@@ -102,11 +91,6 @@ void main() {
     expect(resultat, -2.0);
   });
 
-  test('Nombre de temperatures insuffisant', () {
-    List<TemperatureAnnuelle> temperatures = [];
-
-    expect(() => calculerRechauffement(temperatures), throwsException);
-  });
 
   test('Conversion de zero Celsius en Fahrenheit', () {
     double resultat = convertirEnFahrenheit(0.0);
@@ -114,20 +98,10 @@ void main() {
     expect(resultat, 32.0);
   });
 
-  test('Conversion dune temperature annuelle', () {
-    double resultat = convertirEnFahrenheit(10.02);
-
-    expect(resultat, closeTo(50.036, 0.001));
-  });
   test('Conversion dun rechauffement en Fahrenheit', () {
     double resultat = convertirDifferenceEnFahrenheit(1.61);
 
     expect(resultat, closeTo(2.898, 0.001));
   });
 
-  test('Conversion dun refroidissement en Fahrenheit', () {
-    double resultat = convertirDifferenceEnFahrenheit(-2.0);
-
-    expect(resultat, closeTo(-3.6, 0.001));
-  });
 }

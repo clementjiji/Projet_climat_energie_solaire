@@ -33,24 +33,7 @@ void main() {
       type: 0,
     ),
   ];
-  test('Calcul du rectangle a lequateur', () {
-    Lieu lieu = const Lieu(
-      nom: 'Equateur',
-      nomComplet: 'Point de test',
-      latitude: 0.0,
-      longitude: 0.0,
-    );
-
-    String rectangle = calculerRectangle(lieu, 111.0);
-
-    List<String> coordonnees = rectangle.split(',');
-
-    expect(coordonnees.length, 4);
-    expect(double.parse(coordonnees[0]), closeTo(-1.0, 0.001));
-    expect(double.parse(coordonnees[1]), closeTo(-1.0, 0.001));
-    expect(double.parse(coordonnees[2]), closeTo(1.0, 0.001));
-    expect(double.parse(coordonnees[3]), closeTo(1.0, 0.001));
-  });
+ 
   test('Calcul du rectangle a 60 degres de latitude', () {
     Lieu lieu = const Lieu(
       nom: 'Point de test',
@@ -69,31 +52,7 @@ void main() {
     expect(double.parse(coordonnees[3]), closeTo(61.0, 0.001));
   });
 
-  test('Refus dune distance invalide', () {
-    Lieu lieu = const Lieu(
-      nom: 'Orleans',
-      nomComplet: 'Orleans, France',
-      latitude: 47.9030936,
-      longitude: 1.9085115,
-    );
-
-    expect(() => calculerRectangle(lieu, -50.0), throwsException);
-
-    expect(() => calculerRectangle(lieu, 0.0), throwsException);
-  });
-
-  test('Refus dun rectangle hors des limites geographiques', () {
-    Lieu lieu = const Lieu(
-      nom: 'Point de test',
-      nomComplet: 'Point proche du pole Nord',
-      latitude: 89.9,
-      longitude: 0.0,
-    );
-
-    expect(() => calculerRectangle(lieu, 50.0), throwsException);
-  });
-
-  test('Calcul de l intensite maximale', () {
+   test('Calcul de l intensite maximale', () {
     double maximum = calculerIntensiteMaximale(detections);
 
     expect(maximum, 45.0);

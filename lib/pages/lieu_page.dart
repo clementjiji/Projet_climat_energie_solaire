@@ -1,3 +1,6 @@
+//Ce fichier représente l'interface qui permet à l'utilisateur de choisir un lieu soit en:
+// En saisissant une ville ou une adresse dans un champ de recherche.
+//En effectuant un appui long sur la carte OpenStreetMap.
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -17,30 +20,32 @@ class LieuPage extends StatefulWidget {
 }
 
 class _LieuPageState extends State<LieuPage> {
-  final TextEditingController _controleur = TextEditingController();
-  final http.Client _client = http.Client();
-  late NominatimService _service;
+  final TextEditingController _controleur = TextEditingController(); //contrôleur pour gérer le champ de saisie de la recherche
+  final http.Client _client = http.Client(); //client HTTP pour effectuer les requêtes vers l'API Nominatim
+  late NominatimService _service; //service pour interagir avec l'API Nominatim (ses méthodes)
+//Nous avons déclaré _service avec late parce que nous l'initialisons dans initState() et non lors de sa déclaration
 
-  List<Lieu> _resultats = [];
+  List<Lieu> _resultats = []; //liste des lieux trouvés par la recherche
 
-  bool _chargement = false;
+  bool _chargement = false; //indique si une recherche est en cours
 
-  String _messageErreur = '';
+  String _messageErreur = ''; //message d'erreur à afficher à l'utilisateur
 
-  bool _rechercheEffectuee = false;
+  bool _rechercheEffectuee = false; //indique si une recherche a été effectuée pour afficher un message approprié à l'utilisateur
 
-  final LatLng _centreCarte = const LatLng(47.9030936, 1.9085115);
+  final LatLng _centreCarte = const LatLng(47.9030936, 1.9085115); //coordonnées d'Orléans pour centrer la carte au démarrage
 
-  final MapController _controleurCarte = MapController();
-  Lieu? _lieuSelectionne;
+  final MapController _controleurCarte = MapController(); //contrôleur pour manipuler la carte (zoom, déplacement, etc.)
+  Lieu? _lieuSelectionne; //conserve le lieu sélectionné par l'utilisateur
   @override
-  void initState() {
+  void initState() { //initialisation de l'état du widget
+  //pour créer notre service Nominatim en lui transmettant le client HTTP
     super.initState();
 
     _service = NominatimService(_client);
   }
 
-  Future<void> _rechercher() async {
+  Future<void> _rechercher() async { //recherche textuelle
     if (_chargement) {
       return;
     }
@@ -57,28 +62,28 @@ class _LieuPageState extends State<LieuPage> {
       return;
     }
 
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).unfocus(); //pour fermer le clavier virtuel après la saisie de l'utilisateur
 
-    setState(() {
+    setState(() { //mise à jour de l'état du widget pour indiquer qu'une recherche est en cours
       _chargement = true;
       _messageErreur = '';
       _resultats = [];
       _rechercheEffectuee = true;
     });
 
-    try {
+    try {//appel de la méthode rechercherLieu du service Nominatim pour obtenir les résultats de la recherche
       List<Lieu> lieux = await _service.rechercherLieu(saisie);
 
-      if (!mounted) {
+      if (!mounted) { //vérification que le widget est toujours monté avant de mettre à jour l'état
         return;
       }
 
-      setState(() {
+      setState(() { //mise à jour de l'état du widget avec les résultats de la recherche
         _resultats = lieux;
         _chargement = false;
       });
-    } catch (erreur) {
-      if (!mounted) {
+    } catch (erreur) { //si l'api ne répond pas
+      if (!mounted) { //car, Pendant que nous attendons la réponse de l'api, l'utilisateur peut quitter la page
         return;
       }
 
@@ -89,17 +94,19 @@ class _LieuPageState extends State<LieuPage> {
     }
   }
 
-  void _selectionnerLieu(Lieu lieu) {
+  void _selectionnerLieu(Lieu lieu) { //sélectionner un résultat
     setState(() {
       _lieuSelectionne = lieu;
     });
 
-    LatLng position = LatLng(lieu.latitude, lieu.longitude);
+    LatLng position = LatLng(lieu.latitude, lieu.longitude); 
+    //création d'un objet LatLng à partir des coordonnées du lieu sélectionné
 
     _controleurCarte.move(position, 13.0);
+    //déplacement de la carte vers le lieu sélectionné avec un niveau de zoom de 13
   }
 
-  Future<void> _selectionnerParCarte(LatLng position) async {
+  Future<void> _selectionnerParCarte(LatLng position) async { //sélectionner un lieu en effectuant un appui long sur la carte
     if (_chargement) {
       return;
     }
@@ -113,7 +120,7 @@ class _LieuPageState extends State<LieuPage> {
       Lieu lieu = await _service.rechercherParCoordonnees(
         position.latitude,
         position.longitude,
-      );
+      ); //appel de la méthode rechercherParCoordonnees du service Nominatim pour obtenir le lieu correspondant aux coordonnées de l'appui long
 
       if (!mounted) {
         return;
@@ -139,9 +146,10 @@ class _LieuPageState extends State<LieuPage> {
   Widget _afficherResultats() {
     if (_chargement) {
       return const Center(child: CircularProgressIndicator());
+      //affichage d'un indicateur de chargement pendant la recherche
     }
 
-    if (_messageErreur.isNotEmpty) {
+    if (_messageErreur.isNotEmpty) { //affichage d'un message d'erreur si la recherche a échoué
       return Center(
         child: Text(
           _messageErreur,
@@ -151,7 +159,7 @@ class _LieuPageState extends State<LieuPage> {
       );
     }
 
-    if (!_rechercheEffectuee) {
+    if (!_rechercheEffectuee) {//si aucune recherche effectuée
       return const Center(child: Text('Saisissez une ville ou une adresse.'));
     }
 
@@ -159,9 +167,9 @@ class _LieuPageState extends State<LieuPage> {
       return const Center(child: Text('Aucun lieu trouvé.'));
     }
 
-    return ListView.builder(
+    return ListView.builder( //affichage des résultats de la recherche sous forme de liste
       itemCount: _resultats.length,
-      itemBuilder: (context, index) {
+      itemBuilder: (context, index) {//pour chaque résultat, on crée un ListTile avec le nom et le nom complet du lieu
         Lieu lieu = _resultats[index];
 
         return ListTile(
@@ -176,22 +184,22 @@ class _LieuPageState extends State<LieuPage> {
     );
   }
 
-  Widget _afficherCarte() {
-    return FlutterMap(
+  Widget _afficherCarte() { //affichage de la carte OpenStreetMap avec la possibilité de sélectionner un lieu par appui long
+    return FlutterMap( //widget pour afficher la carte OpenStreetMap
       mapController: _controleurCarte,
       options: MapOptions(
         initialCenter: _centreCarte,
         initialZoom: 12.0,
         onLongPress: (positionEcran, positionCarte) {
-          _selectionnerParCarte(positionCarte);
+          _selectionnerParCarte(positionCarte);//appel de la méthode pour sélectionner un lieu par appui long sur la carte
         },
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.example.projet_climat_energie_solaire',
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', //URL du serveur de tuiles OpenStreetMap
+          userAgentPackageName: 'com.example.projet_climat_energie_solaire', //nom du package de l'application pour l'API Nominatim
         ),
-        if (_lieuSelectionne != null)
+        if (_lieuSelectionne != null) //si un lieu est sélectionné, on affiche un marqueur sur la carte à l'emplacement du lieu
           MarkerLayer(
             markers: [
               Marker(
@@ -209,7 +217,7 @@ class _LieuPageState extends State<LieuPage> {
               ),
             ],
           ),
-        RichAttributionWidget(
+        RichAttributionWidget( //affichage de l'attribution OpenStreetMap en bas à droite de la carte
           attributions: [TextSourceAttribution('OpenStreetMap contributors')],
         ),
       ],
@@ -221,9 +229,9 @@ class _LieuPageState extends State<LieuPage> {
       return const Text('Aucun lieu sélectionné', textAlign: TextAlign.center);
     }
 
-    Lieu lieu = _lieuSelectionne!;
+    Lieu lieu = _lieuSelectionne!; //! pour indiquer que _lieuSelectionne n'est pas null à ce stade
 
-    return Card(
+    return Card( //affichage des informations du lieu sélectionné dans une carte
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -245,14 +253,14 @@ class _LieuPageState extends State<LieuPage> {
     );
   }
 
-  void _confirmerLieu() {
+  void _confirmerLieu() { //retourne le lieu sélectionné à la page d'accueil
     if (_lieuSelectionne != null && !_chargement) {
-      Navigator.pop(context, _lieuSelectionne);
+      Navigator.pop(context, _lieuSelectionne); //permet de fermer la page actuelle et de revenir à la page précédente
     }
   }
 
   @override
-  void dispose() {
+  void dispose() { //libération des ressources utilisées par le widget
     _controleur.dispose();
     _controleurCarte.dispose();
     _client.close();
@@ -260,11 +268,11 @@ class _LieuPageState extends State<LieuPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { //construction de l'interface utilisateur de la page
     return Scaffold(
       appBar: AppBar(title: const Text('Choisir un lieu')),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16), 
         child: Column(
           children: [
             TextField(
@@ -300,7 +308,7 @@ class _LieuPageState extends State<LieuPage> {
 
             const SizedBox(height: 8),
 
-            ElevatedButton(
+            ElevatedButton( //bouton pour confirmer le lieu sélectionné et revenir à la page d'accueil
               onPressed: _lieuSelectionne == null || _chargement
                   ? null
                   : _confirmerLieu,

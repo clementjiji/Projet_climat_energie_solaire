@@ -1,7 +1,9 @@
+//ce fichier contient la page qui affiche la liste des favoris de l'utilisateur et permet de les gérer (ajout, suppression, sélection)
+
 import 'package:flutter/material.dart';
 
 import '../models/lieu.dart';
-import '../services/favoris_service.dart';
+import '../services/favoris_service.dart'; //pour accéder aux données des favoris stockées localement sur l'appareil (SharedPreferences)
 
 class FavorisPage extends StatefulWidget {
   const FavorisPage({super.key});
@@ -14,8 +16,9 @@ class FavorisPage extends StatefulWidget {
 
 class _FavorisPageState extends State<FavorisPage> {
   final FavorisService _service = FavorisService();
+  //instance de FavorisService pour accéder aux méthodes de gestion des favoris (sauvegarde, chargement, suppression, etc.)
 
-  List<Lieu> _favoris = [];
+  List<Lieu> _favoris = []; //liste des favoris chargée depuis SharedPreferences
 
   bool _chargement = true;
 
@@ -50,7 +53,7 @@ class _FavorisPageState extends State<FavorisPage> {
   }
 
   @override
-  void initState() {
+  void initState() { 
     super.initState();
 
     _chargerFavoris();
@@ -87,7 +90,7 @@ class _FavorisPageState extends State<FavorisPage> {
   }
 
   void _selectionnerFavori(Lieu lieu) {
-    Navigator.pop(context, lieu);
+    Navigator.pop(context, lieu); //retourne le lieu sélectionné à la page précédente (AccueilPage) pour l'utiliser dans l'application
   }
 
   Widget _afficherFavoris() {
@@ -115,7 +118,7 @@ class _FavorisPageState extends State<FavorisPage> {
       return const Center(child: Text('Aucun favori enregistré.'));
     }
 
-    return ListView.builder(
+    return ListView.builder( //affichage de la liste des favoris dans un ListView
       itemCount: _favoris.length,
       itemBuilder: (context, index) {
         Lieu lieu = _favoris[index];
@@ -142,7 +145,7 @@ class _FavorisPageState extends State<FavorisPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { //construction de l'interface utilisateur de la page des favoris
     return Scaffold(
       appBar: AppBar(title: const Text('Mes favoris')),
       body: Padding(

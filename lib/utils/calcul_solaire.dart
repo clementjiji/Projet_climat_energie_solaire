@@ -1,3 +1,4 @@
+//Ce fichier contient les fonctions de calcul permettant d'estimer la production électrique d'une installation photovoltaïque.
 import 'package:projet_climat_energie_solaire/models/ensoleillement_mensuel.dart';
 import 'package:projet_climat_energie_solaire/utils/constantes.dart';
 

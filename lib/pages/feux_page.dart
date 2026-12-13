@@ -1,3 +1,4 @@
+//ce fichier représente l'interface graphique du module feux
 import 'package:flutter/material.dart';
 
 import '../models/lieu.dart';
@@ -42,10 +43,10 @@ class _FeuxPageState extends State<FeuxPage> {
   }
 
   Future<void> _choisirDateDebut() async {
-    DateTime? date = await showDatePicker(
+    DateTime? date = await showDatePicker(//ouvre un calendrier
       context: context,
       initialDate: _dateDebut,
-      firstDate: DateTime(2018, 4, 1),
+      firstDate: DateTime(2018, 4, 1), //premiere date 1 avril 2018
       lastDate: DateTime.now(),
     );
 
@@ -54,9 +55,9 @@ class _FeuxPageState extends State<FeuxPage> {
         _dateDebut = date;
 
         if (_dateFin.isBefore(_dateDebut)) {
-          _dateFin = _dateDebut;
+          _dateFin = _dateDebut; //si la date de fin est avant la date de début, on met la date de fin à la date de début
         }
-        _effacerResultats();
+        _effacerResultats(); //on efface les résultats de la recherche précédente
       });
     }
   }
@@ -77,7 +78,7 @@ class _FeuxPageState extends State<FeuxPage> {
     }
   }
 
-  Widget _afficherChoixDates() {
+  Widget _afficherChoixDates() { //affiche les 2 boutons pour choisir les dates de début et de fin
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,7 +103,7 @@ class _FeuxPageState extends State<FeuxPage> {
     );
   }
 
-  Widget _afficherChoixDistance() {
+  Widget _afficherChoixDistance() { //affiche le slider pour choisir la distance de recherche
     return Column(
       children: [
         Text('Distance de recherche : ${_distance.toStringAsFixed(0)} km'),
@@ -128,7 +129,7 @@ class _FeuxPageState extends State<FeuxPage> {
 
   Future<void> _rechercherDetections() async {
     Lieu? lieu = widget.lieu;
-
+    //on vérifie qu'un lieu est sélectionné
     if (lieu == null) {
       return;
     }
@@ -147,7 +148,7 @@ class _FeuxPageState extends State<FeuxPage> {
             _distance,
             _dateDebut,
             _dateFin,
-          );
+          ); //on appelle le service pour récupérer les détections de feux sur la période choisie
 
       if (!mounted) {
         return;
@@ -157,7 +158,7 @@ class _FeuxPageState extends State<FeuxPage> {
         _detections = resultats;
         _chargement = false;
         _rechercheEffectuee = true;
-      });
+      });//met à jour l'état de la page avec les résultats de la recherche
     } catch (e) {
       if (!mounted) {
         return;
@@ -247,7 +248,7 @@ class _FeuxPageState extends State<FeuxPage> {
     );
   }
 
-  Widget _afficherCarteStatistique(
+  Widget _afficherCarteStatistique( //affiche une carte avec un titre, une valeur et une icône
     String titre,
     String valeur,
     IconData icone,
@@ -276,7 +277,7 @@ class _FeuxPageState extends State<FeuxPage> {
     );
   }
 
-  Widget _afficherStatistiques() {
+  Widget _afficherStatistiques() { //affiche les statistiques sur les détections trouvées
     DateTime? jourPlusActif = trouverJourPlusActif(_detections);
 
     double intensiteMaximale = calculerIntensiteMaximale(_detections);
@@ -373,7 +374,7 @@ class _FeuxPageState extends State<FeuxPage> {
     );
   }
 
-  List<Marker> _creerMarqueurs() {
+  List<Marker> _creerMarqueurs() { //crée les marqueurs pour le lieu sélectionné et les détections trouvées
     List<Marker> marqueurs = [];
 
     Lieu? lieu = widget.lieu;
@@ -450,7 +451,7 @@ class _FeuxPageState extends State<FeuxPage> {
 
     String rectangle = calculerRectangle(lieu, _distance);
 
-    List<String> coordonnees = rectangle.split(',');
+    List<String> coordonnees = rectangle.split(','); //sépare la chaîne en 4 parties : ouest, sud, est, nord
 
     double ouest = double.parse(coordonnees[0]);
     double sud = double.parse(coordonnees[1]);

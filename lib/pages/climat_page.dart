@@ -1,3 +1,4 @@
+// Ce fichier contient la page qui affiche les températures annuelles et le réchauffement climatique pour un lieu donné
 import 'package:flutter/material.dart';
 
 import '../models/lieu.dart';
@@ -13,9 +14,10 @@ class ClimatPage extends StatefulWidget {
   final PowerService service;
 
   const ClimatPage({super.key, required this.lieu, required this.service});
+  //super.key est utilisé pour passer la clé de l'objet ClimatPage à son parent (StatefulWidget)
 
   @override
-  State<ClimatPage> createState() {
+  State<ClimatPage> createState() { //création de l'état de la page ClimatPage
     return _ClimatPageState();
   }
 }
@@ -56,7 +58,7 @@ class _ClimatPageState extends State<ClimatPage> {
   }
 
   Future<void> _chargerTemperatures() async {
-    if (widget.lieu == null) {
+    if (widget.lieu == null) { //si aucun lieu n'est sélectionné
       return;
     }
 
@@ -67,7 +69,8 @@ class _ClimatPageState extends State<ClimatPage> {
 
     try {
       List<TemperatureAnnuelle> temperatures = await widget.service
-          .recupererTemperatures(widget.lieu!);
+          .recupererTemperatures(widget.lieu!); 
+          //widget.service et widget.lieu car ces attributs sont déclarés dans la classe ClimatPage, alors que nous sommes dans la classe _ClimatPageState.
 
       double rechauffement = calculerRechauffement(temperatures);
 
@@ -88,7 +91,7 @@ class _ClimatPageState extends State<ClimatPage> {
             duration: Duration(seconds: 2),
           ),
         );
-      }
+      }//si les données sont récupérées depuis le cache, on affiche un message à l'utilisateur pour l'informer
     } catch (erreur) {
       if (!mounted) {
         return;
@@ -120,7 +123,7 @@ class _ClimatPageState extends State<ClimatPage> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16), //ajout d'un padding de 16 pixels autour du contenu de la carte
         child: Column(
           children: [
             const Text(
@@ -129,7 +132,7 @@ class _ClimatPageState extends State<ClimatPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              '$signe${rechauffementAffiche.toStringAsFixed(2)} ${_obtenirUnite()}',
+              '$signe${rechauffementAffiche.toStringAsFixed(2)} ${_obtenirUnite()}', //toStringAsFixed(2) pour afficher la température avec 2 décimales
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -153,12 +156,12 @@ class _ClimatPageState extends State<ClimatPage> {
   Widget _afficherTemperatures() {
     return GridView.builder(
       shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
+      physics: const NeverScrollableScrollPhysics(), //pour que le GridView ne soit pas scrollable et qu'il s'adapte à la taille de son contenu
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(//pour définir la disposition des éléments dans le GridView
+        maxCrossAxisExtent: 160,//pour que chaque élément du GridView ait une largeur maximale de 160 pixels
         mainAxisExtent: 90,
       ),
-      itemCount: _temperatures.length,
+      itemCount: _temperatures.length, //pour définir le nombre d'éléments dans le GridView en fonction de la longueur de la liste des températures
       itemBuilder: (context, index) {
         TemperatureAnnuelle donnee = _temperatures[index];
         double temperature = _obtenirTemperature(donnee.temperature);
@@ -185,7 +188,7 @@ class _ClimatPageState extends State<ClimatPage> {
 
   Widget _afficherChoixAffichage() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center, //pour centrer les boutons horizontalement
       children: [
         ElevatedButton.icon(
           onPressed: () {
@@ -217,6 +220,7 @@ class _ClimatPageState extends State<ClimatPage> {
       double temperature = _obtenirTemperature(donnee.temperature);
 
       FlSpot point = FlSpot(donnee.annee.toDouble(), temperature);
+      //FlSpot est une classe de la bibliothèque fl_chart qui représente un point sur le graphique avec les coordonnées x et y
 
       points.add(point);
     }

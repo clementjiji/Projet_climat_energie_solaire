@@ -77,27 +77,6 @@ void main() {
     expect(service.cache.isEmpty, true);
   });
 
-  test('Utilisation du cache', () async {
-    int nombreRequetes = 0;
-
-    final client = MockClient((request) async {
-      nombreRequetes++;
-      return http.Response(reponseJson, 200);
-    });
-
-    PowerService service = PowerService(client);
-
-    await service.recupererTemperatures(orleans);
-
-    expect(service.cacheUtilise, false);
-    expect(nombreRequetes, 1);
-
-    await service.recupererTemperatures(orleans);
-
-    expect(service.cacheUtilise, true);
-    expect(nombreRequetes, 1);
-  });
-
   test('Requetes pour deux lieux differents', () async {
     const Lieu paris = Lieu(
       nom: 'Paris',

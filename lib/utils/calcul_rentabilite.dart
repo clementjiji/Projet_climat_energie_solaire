@@ -1,3 +1,5 @@
+//Ce fichier contient les fonctions de calcul permettant d'estimer la rentabilité d'une installation photovoltaïque.
+
 import 'dart:math';
 
 import 'constantes.dart';

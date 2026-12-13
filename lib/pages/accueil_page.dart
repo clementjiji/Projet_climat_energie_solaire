@@ -1,3 +1,6 @@
+//ce fichier contient la page d'accueil de l'application qui permet de naviguer entre les différentes fonctionnalités 
+//(climat, solaire, rentabilité, feux) et de gérer le lieu actuel et les favoris
+
 import 'package:flutter/material.dart';
 
 import '../models/lieu.dart';
@@ -6,14 +9,14 @@ import 'lieu_page.dart';
 import '../services/favoris_service.dart';
 import 'favoris_page.dart';
 
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http; //pour effectuer des requêtes HTTP vers les API externes (Power et FIRMS)
 
 import '../services/power_service.dart';
 import 'climat_page.dart';
 
-import 'solaire_page.dart';
 import '../services/firms_service.dart';
 import 'feux_page.dart';
+import 'solaire_page.dart';
 
 import '../services/cre_service.dart';
 import 'rentabilite_page.dart';
@@ -28,16 +31,18 @@ class AccueilPage extends StatefulWidget {
 }
 
 class _AccueilPageState extends State<AccueilPage> {
-  final http.Client _client = http.Client();
+  final http.Client _client = http.Client(); //client HTTP pour effectuer les requêtes vers les API externes (Power et FIRMS)
 
-  late PowerService _powerService;
+  late PowerService _powerService; 
+  //instance de PowerService pour accéder aux méthodes de récupération des données climatiques et solaires depuis l'API Power
 
   late FirmsService _firmsService;
+  //instance de FirmsService pour accéder aux méthodes de récupération des données de détection des feux depuis l'API FIRMS
 
   late CreService _creService;
-
+  //instance de CreService pour accéder aux méthodes de récupération des données de rentabilité financière depuis l'API CRE
   int _indicePage = 0;
-  Lieu? _lieuActuel;
+  Lieu? _lieuActuel; //pour avoir un lieu commun à toutes les pages (climat, solaire, rentabilité, feux) et pouvoir le modifier depuis la page d'accueil
 
   final FavorisService _favorisService = FavorisService();
 
@@ -53,11 +58,11 @@ class _AccueilPageState extends State<AccueilPage> {
   ];
 
   @override
-  void initState() {
+  void initState() { //pour initialiser les services et charger les favoris au démarrage de l'application
     super.initState();
 
     _powerService = PowerService(_client);
-    const String cleApi = String.fromEnvironment('FIRMS_MAP_KEY');
+    const String cleApi = String.fromEnvironment('FIRMS_MAP_KEY'); //récupération de la clé API FIRMS depuis les variables d'environnement (au lancement de l'app) pour sécuriser l'accès à l'API
     _firmsService = FirmsService(_client, cleApi);
     _creService = CreService(_client);
     _chargerFavoris();
@@ -103,11 +108,11 @@ class _AccueilPageState extends State<AccueilPage> {
   Future<void> _choisirLieu() async {
     Lieu? lieu = await Navigator.push<Lieu>(
       context,
-      MaterialPageRoute<Lieu>(
+      MaterialPageRoute<Lieu>( //navigation vers la page de sélection du lieu (LieuPage) et récupération du lieu sélectionné
         builder: (context) {
           return const LieuPage();
         },
-      ),
+      ), 
     );
 
     if (!mounted) {
@@ -154,9 +159,10 @@ class _AccueilPageState extends State<AccueilPage> {
     }
 
     return _favorisService.estFavori(_lieuActuel!, _favoris);
+    //vérification si le lieu actuel est présent dans la liste des favoris en utilisant la méthode estFavori de FavorisService
   }
 
-  Future<void> _modifierFavori() async {
+  Future<void> _modifierFavori() async { //ajout ou suppression du lieu actuel dans les favoris en fonction de sa présence dans la liste des favoris  
     if (_lieuActuel == null || _chargementFavoris) {
       return;
     }
@@ -200,7 +206,7 @@ class _AccueilPageState extends State<AccueilPage> {
     IconData icone = Icons.star_border;
     String description = 'Ajouter aux favoris';
 
-    if (_lieuActuelEstFavori()) {
+    if (_lieuActuelEstFavori()) {//si le lieu actuel est déjà un favori, on change l'icône et la description du bouton pour permettre de le retirer des favoris
       icone = Icons.star;
       description = 'Retirer des favoris';
     }
@@ -212,7 +218,7 @@ class _AccueilPageState extends State<AccueilPage> {
     );
   }
 
-  Widget _afficherLieuActuel() {
+  Widget _afficherLieuActuel() {//affichage du lieu actuel sélectionné par l'utilisateur ou un message invitant à choisir un lieu si aucun n'est sélectionné
     if (_lieuActuel == null) {
       return Card(
         child: ListTile(
@@ -229,7 +235,7 @@ class _AccueilPageState extends State<AccueilPage> {
 
     return Card(
       child: ListTile(
-        leading: const Icon(Icons.location_on, color: Colors.green),
+        leading: const Icon(Icons.location_on, color: Colors.green), //icône indiquant que le lieu est sélectionné
         title: Text(lieu.nom),
         subtitle: Text(
           lieu.nomComplet,
@@ -255,43 +261,42 @@ class _AccueilPageState extends State<AccueilPage> {
   Widget _afficherPage() {
     if (_indicePage == 0) {
       return ClimatPage(
-        key: ObjectKey(_lieuActuel),
+        key: ObjectKey(_lieuActuel), 
         lieu: _lieuActuel,
-        service: _powerService,
+        service: _powerService, //passage de l'instance de PowerService à la page ClimatPage pour récupérer les données climatiques depuis l'API Power
       );
     }
+if (_indicePage == 1) {
+  return SolairePage(
+    key: ObjectKey(_lieuActuel),
+    lieu: _lieuActuel,
+    service: _powerService,
+  );
+}
 
-    if (_indicePage == 1) {
-      return SolairePage(
-        key: ObjectKey(_lieuActuel),
-        lieu: _lieuActuel,
-        service: _powerService,
-      );
-    }
+if (_indicePage == 2) {
+  return RentabilitePage(
+    key: ObjectKey(_lieuActuel),
+    lieu: _lieuActuel,
+    powerService: _powerService,
+    creService: _creService,
+  );
+}
 
-    if (_indicePage == 2) {
-      return RentabilitePage(
-        key: ObjectKey(_lieuActuel),
-        lieu: _lieuActuel,
-        powerService: _powerService,
-        creService: _creService,
-      );
-    }
-
-    if (_indicePage == 3) {
-      return FeuxPage(
-        key: ObjectKey(_lieuActuel),
-        lieu: _lieuActuel,
-        service: _firmsService,
-      );
-    }
+if (_indicePage == 3) {
+  return FeuxPage(
+    key: ObjectKey(_lieuActuel),
+    lieu: _lieuActuel,
+    service: _firmsService,
+  );
+}
     return Center(
-      child: Text(_titres[_indicePage], style: const TextStyle(fontSize: 20)),
+      child: Text(_titres[_indicePage], style: const TextStyle(fontSize: 20)), //affichage du titre de la page si aucune page spécifique n'est sélectionnée 
     );
   }
 
   @override
-  void dispose() {
+  void dispose() { //fermeture du client HTTP pour libérer les ressources utilisées par l'application
     _client.close();
     super.dispose();
   }
@@ -300,7 +305,7 @@ class _AccueilPageState extends State<AccueilPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Climat et énergie solaire')),
-      drawer: Drawer(
+      drawer: Drawer( //menu latéral pour accéder aux différentes fonctionnalités de l'application (choix du lieu, favoris, à propos)
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -312,10 +317,10 @@ class _AccueilPageState extends State<AccueilPage> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.location_on),
+              leading: const Icon(Icons.location_on), //icône indiquant que l'utilisateur peut choisir un lieu
               title: const Text('Choisir un lieu'),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(context); //fermeture du drawer avant de naviguer vers la page de sélection du lieu
 
                 _choisirLieu();
               },
@@ -330,11 +335,7 @@ class _AccueilPageState extends State<AccueilPage> {
               },
             ),
             const Divider(),
-            const ListTile(
-              leading: Icon(Icons.info),
-              title: Text('À propos'),
-              enabled: false,
-            ),
+            
           ],
         ),
       ),
@@ -353,13 +354,14 @@ class _AccueilPageState extends State<AccueilPage> {
             ),
           ),
         ),
-      ),      bottomNavigationBar: BottomNavigationBar(
+      ),
+      bottomNavigationBar: BottomNavigationBar( //barre de navigation en bas de l'écran pour naviguer entre les différentes pages (climat, solaire, rentabilité, feux)
         type: BottomNavigationBarType.fixed,
         currentIndex: _indicePage,
         onTap: _changerPage,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.thermostat),
+            icon: Icon(Icons.thermostat), //icône indiquant que la page affiche les données climatiques
             label: 'Climat',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.wb_sunny), label: 'Solaire'),

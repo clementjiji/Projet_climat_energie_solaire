@@ -1,8 +1,8 @@
 //Pour le calcule production du mois
 
-const double ratioPerformance = 0.8;
-const double rendementModule = 0.20;
-const List<int> joursParMois = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const double ratioPerformance = 0.8; //ratio de performance du système photovoltaïque (pertes dues à l'onduleur, câblage, etc.)
+const double rendementModule = 0.20; //rendement du module photovoltaïque (20% pour un module standard)
+const List<int> joursParMois = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; //nombre de jours par mois (en considérant une année non bissextile)
 
 //prix moyen 2026 donné par le sujet
 const double prixInstallationParKwc = 2500;

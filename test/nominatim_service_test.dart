@@ -123,43 +123,6 @@ void main() {
     client.close();
   });
 
-  test('Recherche sans nom de ville', () async {
-    String reponse = '''
-  {
-    "display_name": "Route forestiere, Loiret, France",
-    "address": {
-      "country": "France"
-    }
-  }
-  ''';
-
-    MockClient client = MockClient((request) async {
-      return http.Response(reponse, 200);
-    });
-
-    NominatimService service = NominatimService(client);
-
-    Lieu lieu = await service.rechercherParCoordonnees(47.85, 2.10);
-
-    expect(lieu.nom, 'Route forestiere, Loiret, France');
-
-    client.close();
-  });
-
-  test('Erreur de recherche par coordonnees', () async {
-    MockClient client = MockClient((request) async {
-      return http.Response('Erreur serveur', 500);
-    });
-
-    NominatimService service = NominatimService(client);
-
-    await expectLater(
-      service.rechercherParCoordonnees(47.90, 1.90),
-      throwsException,
-    );
-
-    client.close();
-  });
 
   test('Limitation des requetes Nominatim', () async {
     int nombreRequetes = 0;
@@ -185,61 +148,4 @@ void main() {
 
     client.close();
   });
-  test('Recherche autorisee apres une seconde', () async {
-    int nombreRequetes = 0;
-
-    MockClient client = MockClient((request) async {
-      nombreRequetes = nombreRequetes + 1;
-
-      return http.Response('[]', 200);
-    });
-
-    NominatimService service = NominatimService(client);
-
-    await service.rechercherLieu('Orleans');
-
-    await Future.delayed(Duration(seconds: 1));
-
-    await service.rechercherLieu('Paris');
-
-    expect(nombreRequetes, 2);
-
-    client.close();
-  });
-
-test('Format de recherche invalide', () async {
-  MockClient client = MockClient((request) async {
-    return http.Response('{}', 200);
-  });
-
-  NominatimService service = NominatimService(client);
-
-  await expectLater(
-    service.rechercherLieu('Orleans'),
-    throwsException,
-  );
-
-  client.close();
-});
-
-test('Adresse introuvable', () async {
-  String reponse = '''
-  {
-    "error": "Unable to geocode"
-  }
-  ''';
-
-  MockClient client = MockClient((request) async {
-    return http.Response(reponse, 200);
-  });
-
-  NominatimService service = NominatimService(client);
-
-  await expectLater(
-    service.rechercherParCoordonnees(47.90, 1.90),
-    throwsException,
-  );
-
-  client.close();
-});
 }

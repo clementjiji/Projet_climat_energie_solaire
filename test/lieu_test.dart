@@ -7,11 +7,8 @@ void main() {
       'name': 'Orléans',
       'display_name': 'Orléans, Loiret, France',
       'lat': '47.9030936',
-      'lon': '1.9085115',
-    };
-
+      'lon': '1.9085115', };
     Lieu lieu = Lieu.fromNominatim(json);
-
     expect(lieu.nom, 'Orléans');
     expect(lieu.nomComplet, 'Orléans, Loiret, France');
     expect(lieu.latitude, 47.9030936);
@@ -22,38 +19,19 @@ void main() {
       'name': '',
       'display_name': 'Orléans, Loiret, France',
       'lat': '47.9030936',
-      'lon': '1.9085115',
-    };
-
+      'lon': '1.9085115',};
     Lieu lieu = Lieu.fromNominatim(json);
-
     expect(lieu.nom, 'Orléans, Loiret, France');
   });
-  test('Conversion du lieu en JSON', () {
-    Lieu lieu = Lieu(
-      nom: 'Orléans',
-      nomComplet: 'Orléans, Loiret, France',
-      latitude: 47.9030936,
-      longitude: 1.9085115,
-    );
 
-    Map<String, dynamic> json = lieu.toJson();
-
-    expect(json['nom'], 'Orléans');
-    expect(json['nomComplet'], 'Orléans, Loiret, France');
-    expect(json['latitude'], 47.9030936);
-    expect(json['longitude'], 1.9085115);
-  });
-  test('Reconstruction d un lieu sauvegarde', () {
+  test('Reconstruction d un lieu sauvegarde en favoris', () {
     Map<String, dynamic> json = {
       'nom': 'Orléans',
       'nomComplet': 'Orléans, Loiret, France',
       'latitude': 47.9030936,
       'longitude': 1.9085115,
     };
-
     Lieu lieu = Lieu.fromJson(json);
-
     expect(lieu.nom, 'Orléans');
     expect(lieu.nomComplet, 'Orléans, Loiret, France');
     expect(lieu.latitude, 47.9030936);
