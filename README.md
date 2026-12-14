@@ -15,6 +15,17 @@ flutter run --dart-define=FIRMS_MAP_KEY=VOTRE_CLE
 
 Sans clé, on peut lancer les trois autres onglets avec `flutter run`.
 
+## Tests et vérification du code
+
+Pour vérifier le code et exécuter les tests :
+
+```bash
+flutter analyze
+flutter test
+```
+
+Les 51 tests passent avec succès.
+
 ## API utilisées
 
 - Nominatim pour rechercher une ville ou retrouver l’adresse d’un point sur la carte.
